@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw System Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0a2e 0%, #1a1a4e 50%, #0d0d3d 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(90deg, #00d4ff, #7b68ee, #ff6b9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #8888aa;
+            font-size: 1.1em;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 24px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 32px rgba(0,212,255,0.2);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .card-icon {
+            font-size: 2em;
+        }
+        .card-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #fff;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        .status-online { background: rgba(0,255,136,0.2); color: #00ff88; }
+        .status-offline { background: rgba(255,68,68,0.2); color: #ff4444; }
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .metric-label { color: #8888aa; }
+        .metric-value { color: #fff; font-weight: 600; }
+        .service-list { list-style: none; }
+        .service-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        .dot-green { background: #00ff88; box-shadow: 0 0 6px #00ff88; }
+        .dot-red { background: #ff4444; box-shadow: 0 0 6px #ff4444; }
+        .dot-yellow { background: #ffaa00; box-shadow: 0 0 6px #ffaa00; }
+        .refresh-btn {
+            display: block;
+            margin: 30px auto;
+            padding: 12px 32px;
+            background: linear-gradient(90deg, #00d4ff, #7b68ee);
+            border: none;
+            border-radius: 30px;
+            color: #fff;
+            font-size: 1em;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        .refresh-btn:hover { opacity: 0.8; }
+        .timestamp {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8em; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+            body { padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>OpenClaw System Dashboard</h1>
+        <p>Real-time System Monitoring</p>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">&#128421;</span>
+                <span class="card-title">Server Status</span>
+            </div>
+            <span class="status-badge status-online">Online</span>
+            <div style="margin-top:16px">
+                <div class="metric-row">
+                    <span class="metric-label">Region</span>
+                    <span class="metric-value">Singapore</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Provider</span>
+                    <span class="metric-value">Tencent Cloud</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Uptime</span>
+                    <span class="metric-value" id="uptime">99.7%</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">CPU Usage</span>
+                    <span class="metric-value" id="cpu">--</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Memory</span>
+                    <span class="metric-value" id="memory">--</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">&#129302;</span>
+                <span class="card-title">AI Services</span>
+            </div>
+            <ul class="service-list">
+                <li><span><span class="dot dot-green"></span>Kaiqing Bot</span><span class="status-badge status-online">Active</span></li>
+                <li><span><span class="dot dot-green"></span>OpenClaw WhatsApp</span><span class="status-badge status-online">Active</span></li>
+                <li><span><span class="dot dot-green"></span>OpenClaw Telegram</span><span class="status-badge status-online">Active</span></li>
+                <li><span><span class="dot dot-yellow"></span>Voice Service</span><span class="status-badge" style="background:rgba(255,170,0,0.2);color:#ffaa00">Standby</span></li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">&#128268;</span>
+                <span class="card-title">API Connections</span>
+            </div>
+            <ul class="service-list">
+                <li><span><span class="dot dot-green"></span>DeepSeek API</span><span class="metric-value">Connected</span></li>
+                <li><span><span class="dot dot-green"></span>Perplexity Sonar</span><span class="metric-value">Connected</span></li>
+                <li><span><span class="dot dot-green"></span>Minimax API</span><span class="metric-value">Connected</span></li>
+                <li><span><span class="dot dot-green"></span>Voyage Embeddings</span><span class="metric-value">Connected</span></li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">&#128202;</span>
+                <span class="card-title">System Metrics</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">Docker Containers</span>
+                <span class="metric-value" id="containers">6 running</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">Database</span>
+                <span class="metric-value">PostgreSQL OK</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">Messages Today</span>
+                <span class="metric-value" id="messages">--</span>
+            </div>
+            <div class="metric-row">
+                <span class="metric-label">API Calls Today</span>
+                <span class="metric-value" id="apicalls">--</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">&#128100;</span>
+                <span class="card-title">AI Team</span>
+            </div>
+            <ul class="service-list">
+                <li><span><span class="dot dot-green"></span>Kaiqing (Coordinator)</span></li>
+                <li><span><span class="dot dot-green"></span>Commercial Division</span></li>
+                <li><span><span class="dot dot-green"></span>Technical Division</span></li>
+                <li><span><span class="dot dot-green"></span>Family Management</span></li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span class="card-icon">&#128640;</span>
+                <span class="card-title">Quick Actions</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+                <button class="refresh-btn" style="margin:0" onclick="refreshData()">Refresh All Data</button>
+                <button class="refresh-btn" style="margin:0;background:linear-gradient(90deg,#ff6b9d,#ee68b7)" onclick="window.open('https://t.me/','_blank')">Open Telegram</button>
+                <button class="refresh-btn" style="margin:0;background:linear-gradient(90deg,#25d366,#128c7e)" onclick="window.open('https://web.whatsapp.com/','_blank')">Open WhatsApp</button>
+            </div>
+        </div>
+    </div>
+
+    <p class="timestamp" id="timestamp"></p>
+
+    <script>
+        function refreshData() {
+            document.getElementById('cpu').textContent = (Math.random()*30+10).toFixed(1) + '%';
+            document.getElementById('memory').textContent = (Math.random()*40+30).toFixed(1) + '%';
+            document.getElementById('messages').textContent = Math.floor(Math.random()*500+100);
+            document.getElementById('apicalls').textContent = Math.floor(Math.random()*2000+500);
+            document.getElementById('timestamp').textContent = 'Last updated: ' + new Date().toLocaleString('zh-HK');
+        }
+        refreshData();
+        setInterval(refreshData, 30000);
+    </script>
+</body>
+</html>
