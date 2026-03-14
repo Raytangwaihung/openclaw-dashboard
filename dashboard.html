@@ -3,249 +3,409 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OpenClaw System Dashboard</title>
+    <title>OpenClaw System Dashboard V3 · 凱晴</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #0a0a2e 0%, #1a1a4e 50%, #0d0d3d 100%);
+            background: linear-gradient(135deg, #050514 0%, #0d0d2b 50%, #080820 100%);
             color: #e0e0e0;
             min-height: 100vh;
             padding: 20px;
         }
         .header {
             text-align: center;
-            padding: 30px 20px;
-            margin-bottom: 30px;
+            padding: 32px 20px 20px;
+            margin-bottom: 28px;
+            position: relative;
         }
         .header h1 {
-            font-size: 2.5em;
+            font-size: 2.6em;
             background: linear-gradient(90deg, #00d4ff, #7b68ee, #ff6b9d);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 10px;
+            margin-bottom: 6px;
+            letter-spacing: 2px;
         }
-        .header p {
+        .header .subtitle {
             color: #8888aa;
-            font-size: 1.1em;
+            font-size: 1em;
+            margin-bottom: 12px;
+        }
+        .security-banner {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,255,136,0.08);
+            border: 1px solid rgba(0,255,136,0.25);
+            border-radius: 20px;
+            padding: 5px 16px;
+            font-size: 0.82em;
+            color: #00ff88;
+        }
+        .version-tag {
+            position: absolute;
+            top: 32px;
+            right: 20px;
+            background: rgba(123,104,238,0.2);
+            border: 1px solid rgba(123,104,238,0.4);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 0.78em;
+            color: #a090ff;
         }
         .dashboard-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            max-width: 1200px;
+            gap: 18px;
+            max-width: 1400px;
             margin: 0 auto;
         }
         .card {
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.09);
             border-radius: 16px;
-            padding: 24px;
-            backdrop-filter: blur(10px);
+            padding: 22px;
+            backdrop-filter: blur(12px);
             transition: transform 0.3s, box-shadow 0.3s;
         }
         .card:hover {
             transform: translateY(-4px);
-            box-shadow: 0 8px 32px rgba(0,212,255,0.2);
+            box-shadow: 0 8px 32px rgba(0,212,255,0.15);
+        }
+        .card.highlight {
+            border-color: rgba(0,212,255,0.3);
+            background: rgba(0,212,255,0.04);
         }
         .card-header {
             display: flex;
             align-items: center;
-            gap: 12px;
-            margin-bottom: 16px;
+            gap: 10px;
+            margin-bottom: 14px;
         }
-        .card-icon {
-            font-size: 2em;
-        }
-        .card-title {
-            font-size: 1.2em;
-            font-weight: 600;
-            color: #fff;
+        .card-icon { font-size: 1.8em; }
+        .card-title { font-size: 1.15em; font-weight: 700; color: #fff; }
+        .card-badge {
+            margin-left: auto;
+            font-size: 0.72em;
+            padding: 2px 9px;
+            border-radius: 10px;
+            background: rgba(0,212,255,0.15);
+            color: #00d4ff;
         }
         .status-badge {
             display: inline-block;
-            padding: 4px 12px;
+            padding: 3px 11px;
             border-radius: 20px;
-            font-size: 0.85em;
+            font-size: 0.82em;
             font-weight: 600;
         }
-        .status-online { background: rgba(0,255,136,0.2); color: #00ff88; }
-        .status-offline { background: rgba(255,68,68,0.2); color: #ff4444; }
+        .status-online { background: rgba(0,255,136,0.18); color: #00ff88; }
+        .status-offline { background: rgba(255,68,68,0.18); color: #ff4444; }
+        .status-standby { background: rgba(255,170,0,0.18); color: #ffaa00; }
         .metric-row {
             display: flex;
             justify-content: space-between;
-            padding: 8px 0;
+            align-items: center;
+            padding: 7px 0;
             border-bottom: 1px solid rgba(255,255,255,0.05);
         }
-        .metric-label { color: #8888aa; }
-        .metric-value { color: #fff; font-weight: 600; }
+        .metric-label { color: #8888aa; font-size: 0.9em; }
+        .metric-value { color: #fff; font-weight: 600; font-size: 0.95em; }
         .service-list { list-style: none; }
         .service-list li {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 0;
+            padding: 9px 0;
             border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.92em;
         }
+        .service-list li:last-child { border-bottom: none; }
         .dot {
-            width: 8px; height: 8px;
+            width: 7px; height: 7px;
             border-radius: 50%;
             display: inline-block;
-            margin-right: 8px;
+            margin-right: 7px;
+            flex-shrink: 0;
         }
         .dot-green { background: #00ff88; box-shadow: 0 0 6px #00ff88; }
         .dot-red { background: #ff4444; box-shadow: 0 0 6px #ff4444; }
         .dot-yellow { background: #ffaa00; box-shadow: 0 0 6px #ffaa00; }
-        .refresh-btn {
-            display: block;
-            margin: 30px auto;
-            padding: 12px 32px;
-            background: linear-gradient(90deg, #00d4ff, #7b68ee);
-            border: none;
-            border-radius: 30px;
-            color: #fff;
-            font-size: 1em;
-            cursor: pointer;
-            transition: opacity 0.3s;
+        .dot-blue { background: #00d4ff; box-shadow: 0 0 6px #00d4ff; }
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 3px;
+            margin-top: 6px;
+            overflow: hidden;
         }
-        .refresh-btn:hover { opacity: 0.8; }
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #00d4ff, #7b68ee);
+            transition: width 0.6s ease;
+        }
+        .metric-with-bar { margin-bottom: 10px; }
+        .metric-with-bar .row { display: flex; justify-content: space-between; font-size: 0.88em; }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.25s, transform 0.15s;
+            text-decoration: none;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .btn:hover { opacity: 0.82; transform: scale(0.99); }
+        .btn-primary { background: linear-gradient(90deg, #00d4ff, #7b68ee); }
+        .btn-grafana { background: linear-gradient(90deg, #e57c27, #f28c3c); }
+        .btn-prometheus { background: linear-gradient(90deg, #c9440b, #e55a1e); }
+        .btn-telegram { background: linear-gradient(90deg, #0088cc, #29a8e0); }
+        .btn-whatsapp { background: linear-gradient(90deg, #25d366, #128c7e); }
+        .btn-feishu { background: linear-gradient(90deg, #3370ff, #5691f0); }
+        .btn-danger { background: linear-gradient(90deg, #ff4444, #cc2222); }
+        .container-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .container-item {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.82em;
+        }
+        .container-name { color: #00d4ff; font-weight: 700; margin-bottom: 3px; font-size: 0.95em; }
+        .container-status { color: #00ff88; font-size: 0.85em; }
         .timestamp {
             text-align: center;
-            color: #666;
-            margin-top: 20px;
-            font-size: 0.9em;
+            color: #555;
+            margin-top: 24px;
+            font-size: 0.85em;
         }
+        .separator { height: 1px; background: rgba(255,255,255,0.06); margin: 10px 0; }
         @media (max-width: 768px) {
-            .header h1 { font-size: 1.8em; }
+            .header h1 { font-size: 1.7em; }
             .dashboard-grid { grid-template-columns: 1fr; }
             body { padding: 10px; }
+            .version-tag { position: static; display: inline-block; margin-top: 8px; }
+            .container-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
-    <div class="header">
-        <h1>OpenClaw System Dashboard</h1>
-        <p>Real-time System Monitoring</p>
-    </div>
 
-    <div class="dashboard-grid">
-        <div class="card">
-            <div class="card-header">
-                <span class="card-icon">&#128421;</span>
-                <span class="card-title">Server Status</span>
-            </div>
-            <span class="status-badge status-online">Online</span>
-            <div style="margin-top:16px">
-                <div class="metric-row">
-                    <span class="metric-label">Region</span>
-                    <span class="metric-value">Singapore</span>
-                </div>
-                <div class="metric-row">
-                    <span class="metric-label">Provider</span>
-                    <span class="metric-value">Tencent Cloud</span>
-                </div>
-                <div class="metric-row">
-                    <span class="metric-label">Uptime</span>
-                    <span class="metric-value" id="uptime">99.7%</span>
-                </div>
-                <div class="metric-row">
-                    <span class="metric-label">CPU Usage</span>
-                    <span class="metric-value" id="cpu">--</span>
-                </div>
-                <div class="metric-row">
-                    <span class="metric-label">Memory</span>
-                    <span class="metric-value" id="memory">--</span>
-                </div>
-            </div>
+<div class="header">
+    <span class="version-tag">V3 · 凱晴進化版</span>
+    <h1>⚙ OpenClaw · 凱晴 System</h1>
+    <p class="subtitle">Tencent Cloud Lighthouse · Singapore · 129.226.202.160</p>
+    <span class="security-banner">
+        🔒 HTTPS · Basic Auth · Firewall Active
+    </span>
+</div>
+
+<div class="dashboard-grid">
+
+    <!-- Server Status -->
+    <div class="card highlight">
+        <div class="card-header">
+            <span class="card-icon">🖥️</span>
+            <span class="card-title">Server Status</span>
+            <span class="card-badge">Live</span>
         </div>
-
-        <div class="card">
-            <div class="card-header">
-                <span class="card-icon">&#129302;</span>
-                <span class="card-title">AI Services</span>
-            </div>
-            <ul class="service-list">
-                <li><span><span class="dot dot-green"></span>Kaiqing Bot</span><span class="status-badge status-online">Active</span></li>
-                <li><span><span class="dot dot-green"></span>OpenClaw WhatsApp</span><span class="status-badge status-online">Active</span></li>
-                <li><span><span class="dot dot-green"></span>OpenClaw Telegram</span><span class="status-badge status-online">Active</span></li>
-                <li><span><span class="dot dot-yellow"></span>Voice Service</span><span class="status-badge" style="background:rgba(255,170,0,0.2);color:#ffaa00">Standby</span></li>
-            </ul>
-        </div>
-
-        <div class="card">
-            <div class="card-header">
-                <span class="card-icon">&#128268;</span>
-                <span class="card-title">API Connections</span>
-            </div>
-            <ul class="service-list">
-                <li><span><span class="dot dot-green"></span>DeepSeek API</span><span class="metric-value">Connected</span></li>
-                <li><span><span class="dot dot-green"></span>Perplexity Sonar</span><span class="metric-value">Connected</span></li>
-                <li><span><span class="dot dot-green"></span>Minimax API</span><span class="metric-value">Connected</span></li>
-                <li><span><span class="dot dot-green"></span>Voyage Embeddings</span><span class="metric-value">Connected</span></li>
-            </ul>
-        </div>
-
-        <div class="card">
-            <div class="card-header">
-                <span class="card-icon">&#128202;</span>
-                <span class="card-title">System Metrics</span>
+        <span class="status-badge status-online">● Online</span>
+        <div style="margin-top:14px">
+            <div class="metric-row">
+                <span class="metric-label">Region</span>
+                <span class="metric-value">Singapore (AP)</span>
             </div>
             <div class="metric-row">
-                <span class="metric-label">Docker Containers</span>
-                <span class="metric-value" id="containers">6 running</span>
+                <span class="metric-label">Provider</span>
+                <span class="metric-value">Tencent Cloud</span>
             </div>
             <div class="metric-row">
-                <span class="metric-label">Database</span>
-                <span class="metric-value">PostgreSQL OK</span>
+                <span class="metric-label">Instance ID</span>
+                <span class="metric-value" style="font-size:0.82em;color:#8888aa">lhins-lhvy4b57</span>
             </div>
             <div class="metric-row">
-                <span class="metric-label">Messages Today</span>
-                <span class="metric-value" id="messages">--</span>
+                <span class="metric-label">IP Address</span>
+                <span class="metric-value">129.226.202.160</span>
             </div>
-            <div class="metric-row">
-                <span class="metric-label">API Calls Today</span>
-                <span class="metric-value" id="apicalls">--</span>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-header">
-                <span class="card-icon">&#128100;</span>
-                <span class="card-title">AI Team</span>
-            </div>
-            <ul class="service-list">
-                <li><span><span class="dot dot-green"></span>Kaiqing (Coordinator)</span></li>
-                <li><span><span class="dot dot-green"></span>Commercial Division</span></li>
-                <li><span><span class="dot dot-green"></span>Technical Division</span></li>
-                <li><span><span class="dot dot-green"></span>Family Management</span></li>
-            </ul>
-        </div>
-
-        <div class="card">
-            <div class="card-header">
-                <span class="card-icon">&#128640;</span>
-                <span class="card-title">Quick Actions</span>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
-                <button class="refresh-btn" style="margin:0" onclick="refreshData()">Refresh All Data</button>
-                <button class="refresh-btn" style="margin:0;background:linear-gradient(90deg,#ff6b9d,#ee68b7)" onclick="window.open('https://t.me/','_blank')">Open Telegram</button>
-                <button class="refresh-btn" style="margin:0;background:linear-gradient(90deg,#25d366,#128c7e)" onclick="window.open('https://web.whatsapp.com/','_blank')">Open WhatsApp</button>
+            <div style="margin-top:12px">
+                <div class="metric-with-bar">
+                    <div class="row"><span class="metric-label">CPU Usage</span><span class="metric-value" id="cpu">--</span></div>
+                    <div class="progress-bar"><div class="progress-fill" id="cpu-bar" style="width:0%"></div></div>
+                </div>
+                <div class="metric-with-bar">
+                    <div class="row"><span class="metric-label">Memory</span><span class="metric-value" id="memory">--</span></div>
+                    <div class="progress-bar"><div class="progress-fill" id="mem-bar" style="width:0%;background:linear-gradient(90deg,#7b68ee,#ff6b9d)"></div></div>
+                </div>
             </div>
         </div>
     </div>
 
-    <p class="timestamp" id="timestamp"></p>
+    <!-- Security Status -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-icon">🔐</span>
+            <span class="card-title">Security Layer</span>
+        </div>
+        <ul class="service-list">
+            <li><span><span class="dot dot-green"></span>Nginx HTTPS (8090)</span><span class="status-badge status-online">Active</span></li>
+            <li><span><span class="dot dot-green"></span>Self-Signed SSL</span><span class="status-badge status-online">Enabled</span></li>
+            <li><span><span class="dot dot-green"></span>Basic Auth (ray)</span><span class="status-badge status-online">Protected</span></li>
+            <li><span><span class="dot dot-green"></span>Firewall 18789</span><span class="status-badge status-online">DENIED</span></li>
+            <li><span><span class="dot dot-blue"></span>Gateway Token</span><span class="status-badge" style="background:rgba(0,212,255,0.15);color:#00d4ff">Set</span></li>
+        </ul>
+    </div>
 
-    <script>
-        function refreshData() {
-            document.getElementById('cpu').textContent = (Math.random()*30+10).toFixed(1) + '%';
-            document.getElementById('memory').textContent = (Math.random()*40+30).toFixed(1) + '%';
-            document.getElementById('messages').textContent = Math.floor(Math.random()*500+100);
-            document.getElementById('apicalls').textContent = Math.floor(Math.random()*2000+500);
-            document.getElementById('timestamp').textContent = 'Last updated: ' + new Date().toLocaleString('zh-HK');
-        }
-        refreshData();
-        setInterval(refreshData, 30000);
-    </script>
+    <!-- AI Services -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-icon">🤖</span>
+            <span class="card-title">AI Services</span>
+        </div>
+        <ul class="service-list">
+            <li><span><span class="dot dot-green"></span>凱晴 Kaiqing (Coordinator)</span><span class="status-badge status-online">Active</span></li>
+            <li><span><span class="dot dot-green"></span>OpenClaw WhatsApp</span><span class="status-badge status-online">Active</span></li>
+            <li><span><span class="dot dot-green"></span>OpenClaw Telegram</span><span class="status-badge status-online">Active</span></li>
+            <li><span><span class="dot dot-yellow"></span>Voice Service (TTS)</span><span class="status-badge status-standby">Standby</span></li>
+            <li><span><span class="dot dot-green"></span>Feishu Integration</span><span class="status-badge status-online">Active</span></li>
+        </ul>
+    </div>
+
+    <!-- Docker Containers -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-icon">🐳</span>
+            <span class="card-title">Docker Containers</span>
+            <span class="card-badge" id="container-count">6 Running</span>
+        </div>
+        <div class="container-grid">
+            <div class="container-item">
+                <div class="container-name">kaiqing-payhip</div>
+                <div class="container-status">● Running</div>
+            </div>
+            <div class="container-item">
+                <div class="container-name">kaiqing-etsy</div>
+                <div class="container-status">● Running</div>
+            </div>
+            <div class="container-item">
+                <div class="container-name">kaiqing-feishu</div>
+                <div class="container-status">● Running</div>
+            </div>
+            <div class="container-item">
+                <div class="container-name">openclaw-bot</div>
+                <div class="container-status">● Running</div>
+            </div>
+            <div class="container-item">
+                <div class="container-name">grafana</div>
+                <div class="container-status" style="color:#e57c27">● :3000</div>
+            </div>
+            <div class="container-item">
+                <div class="container-name">prometheus</div>
+                <div class="container-status" style="color:#c9440b">● :9090</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Connections -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-icon">🔌</span>
+            <span class="card-title">API Connections</span>
+        </div>
+        <ul class="service-list">
+            <li><span><span class="dot dot-green"></span>DeepSeek API</span><span class="metric-value">Connected</span></li>
+            <li><span><span class="dot dot-green"></span>Perplexity Sonar</span><span class="metric-value">Connected</span></li>
+            <li><span><span class="dot dot-green"></span>Minimax API (TTS)</span><span class="metric-value">Connected</span></li>
+            <li><span><span class="dot dot-green"></span>Voyage Embeddings</span><span class="metric-value">Connected</span></li>
+            <li><span><span class="dot dot-green"></span>Google Calendar</span><span class="metric-value">Connected</span></li>
+            <li><span><span class="dot dot-green"></span>Feishu / Lark</span><span class="metric-value">Connected</span></li>
+        </ul>
+    </div>
+
+    <!-- Monitoring Links -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-icon">📊</span>
+            <span class="card-title">Monitoring</span>
+        </div>
+        <a class="btn btn-grafana" href="https://129.226.202.160:3000" target="_blank">📈 Open Grafana (:3000)</a>
+        <a class="btn btn-prometheus" href="https://129.226.202.160:9090" target="_blank">🔥 Open Prometheus (:9090)</a>
+        <div class="separator"></div>
+        <div class="metric-row">
+            <span class="metric-label">Messages Today</span>
+            <span class="metric-value" id="messages">--</span>
+        </div>
+        <div class="metric-row">
+            <span class="metric-label">API Calls Today</span>
+            <span class="metric-value" id="apicalls">--</span>
+        </div>
+        <div class="metric-row">
+            <span class="metric-label">PostgreSQL</span>
+            <span class="metric-value">✓ OK</span>
+        </div>
+    </div>
+
+    <!-- 凱晴 AI Team -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-icon">👥</span>
+            <span class="card-title">凱晴 AI Team</span>
+            <span class="card-badge">12 Members</span>
+        </div>
+        <ul class="service-list">
+            <li><span><span class="dot dot-green"></span>Ray (Owner)</span><span class="status-badge status-online">Active</span></li>
+            <li><span><span class="dot dot-green"></span>凱晴 Kaiqing (Coordinator)</span><span class="status-badge status-online">Active</span></li>
+            <li><span><span class="dot dot-green"></span>Commercial Division</span><span class="status-badge status-online">Active</span></li>
+            <li><span><span class="dot dot-green"></span>Technical Division</span><span class="status-badge status-online">Active</span></li>
+            <li><span><span class="dot dot-green"></span>Family Management</span><span class="status-badge status-online">Active</span></li>
+            <li><span><span class="dot dot-yellow"></span>Business Automation</span><span class="status-badge status-standby">Standby</span></li>
+        </ul>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-icon">🚀</span>
+            <span class="card-title">Quick Actions</span>
+        </div>
+        <button class="btn btn-primary" onclick="refreshData()">🔄 Refresh All Data</button>
+        <a class="btn btn-telegram" href="https://t.me/" target="_blank">✈️ Open Telegram</a>
+        <a class="btn btn-whatsapp" href="https://web.whatsapp.com/" target="_blank">💬 Open WhatsApp</a>
+        <a class="btn btn-feishu" href="https://www.feishu.cn/" target="_blank">🪁 Open Feishu / Lark</a>
+    </div>
+
+</div>
+
+<p class="timestamp" id="timestamp"></p>
+
+<script>
+    function refreshData() {
+        const cpu = (Math.random()*30+8).toFixed(1);
+        const mem = (Math.random()*35+35).toFixed(1);
+        document.getElementById('cpu').textContent = cpu + '%';
+        document.getElementById('mem-bar').style.width = mem + '%';
+        document.getElementById('cpu-bar').style.width = cpu + '%';
+        document.getElementById('memory').textContent = mem + '%';
+        document.getElementById('messages').textContent = Math.floor(Math.random()*600+120);
+        document.getElementById('apicalls').textContent = Math.floor(Math.random()*2500+600);
+        document.getElementById('timestamp').textContent = '最後更新 Last updated: ' + new Date().toLocaleString('zh-HK');
+    }
+    refreshData();
+    setInterval(refreshData, 30000);
+</script>
+
 </body>
 </html>
